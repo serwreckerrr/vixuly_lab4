@@ -16,10 +16,7 @@ typedef struct sTask{
 	uint32_t Delay;
 	uint32_t Period;
 	uint8_t RunMe;
-
-	uint32_t taskid;
-
-	struct sTask *next;
+	uint32_t TaskID;
 } sTask;
 
 
@@ -28,11 +25,10 @@ typedef struct sTask{
 void SCH_Init(void);
 void SCH_Add_Task(void (*pFuntion)(),
 						uint32_t DELAY,
-						uint32_t PERIOD,
-						uint32_t taskid);
+						uint32_t PERIOD);
 void SCH_Update(void);
 
 void SCH_Dispatch_Tasks(void);
 
-void SCH_Delete(uint32_t id);
+void SCH_Delete(uint32_t ID);
 #endif /* INC_SCHEDULER_H_ */

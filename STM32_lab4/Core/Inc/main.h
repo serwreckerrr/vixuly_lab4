@@ -100,8 +100,8 @@ void Error_Handler(void);
 #define EN2_GPIO_Port GPIOA
 #define EN3_Pin GPIO_PIN_12
 #define EN3_GPIO_Port GPIOA
-#define test_Pin GPIO_PIN_13
-#define test_GPIO_Port GPIOA
+#define LED_RED_Pin GPIO_PIN_13
+#define LED_RED_GPIO_Port GPIOA
 #define a3_Pin GPIO_PIN_4
 #define a3_GPIO_Port GPIOB
 #define a4_Pin GPIO_PIN_5

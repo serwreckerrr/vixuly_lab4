@@ -1,5 +1,5 @@
-scheduler.c:11:6:SCH_Init	4	static
-scheduler.c:15:6:SCH_Add_Task	40	static
-scheduler.c:54:6:SCH_Update	4	static
-scheduler.c:66:6:SCH_Dispatch_Tasks	24	static
-scheduler.c:95:6:SCH_Delete	24	static
+scheduler.c:19:6:SCH_Init	16	static
+scheduler.c:27:6:SCH_Add_Task	24	static
+scheduler.c:41:6:SCH_Update	16	static
+scheduler.c:52:6:SCH_Dispatch_Tasks	16	static
+scheduler.c:70:6:SCH_Delete	32	static

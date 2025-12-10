@@ -59,7 +59,9 @@ static void MX_GPIO_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
+void red(){
+	HAL_GPIO_TogglePin(LED_RED_GPIO_Port, LED_RED_Pin);
+}
 /* USER CODE END 0 */
 
 /**
@@ -98,14 +100,10 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   SCH_Init();
-  // 2. Thêm các Task vào hệ thống
-  // Task 1: �?�?c nút nhấn (Debounce). Chu kỳ 10ms
-  SCH_Add_Task(button_reading, 0, 10, 0);
-  // Task 2: Xử lý logic nút nhấn (Mode, Increase). Chu kỳ 50ms
-  SCH_Add_Task(fsm_for_input_processing, 1, 50, 1);
-  // Task 3: Traffic Light & Hiển thị. Chu kỳ 100ms (đủ để mắt ngư�?i thấy LED không bị giật)
-  // Lưu ý: Nếu LED 7 thanh của bạn cần quét (multiplexing) thì nên để chu kỳ thấp hơn (10-20ms)
-  SCH_Add_Task(fsm_traffic_light, 2, 100, 2);
+  SCH_Add_Task(button_reading, 100, 1);
+  SCH_Add_Task(fsm_for_input_processing, 100, 1);
+  SCH_Add_Task(fsm_traffic_light, 100, 10);
+  SCH_Add_Task(red, 100, 100);
   while (1)
   {
 	  SCH_Dispatch_Tasks();
@@ -212,7 +210,7 @@ static void MX_GPIO_Init(void)
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOA, RED1_Pin|AMBER1_Pin|GREEN1_Pin|RED2_Pin
                           |AMBER2_Pin|GREEN2_Pin|EN0_Pin|EN1_Pin
-                          |EN2_Pin|EN3_Pin|test_Pin, GPIO_PIN_RESET);
+                          |EN2_Pin|EN3_Pin|LED_RED_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOB, a0_Pin|a1_Pin|a2_Pin|b2_Pin
@@ -222,10 +220,10 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pins : RED1_Pin AMBER1_Pin GREEN1_Pin RED2_Pin
                            AMBER2_Pin GREEN2_Pin EN0_Pin EN1_Pin
-                           EN2_Pin EN3_Pin test_Pin */
+                           EN2_Pin EN3_Pin LED_RED_Pin */
   GPIO_InitStruct.Pin = RED1_Pin|AMBER1_Pin|GREEN1_Pin|RED2_Pin
                           |AMBER2_Pin|GREEN2_Pin|EN0_Pin|EN1_Pin
-                          |EN2_Pin|EN3_Pin|test_Pin;
+                          |EN2_Pin|EN3_Pin|LED_RED_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
@@ -234,7 +232,7 @@ static void MX_GPIO_Init(void)
   /*Configure GPIO pins : BUTTON_1_Pin BUTTON_2_Pin BUTTON_3_Pin */
   GPIO_InitStruct.Pin = BUTTON_1_Pin|BUTTON_2_Pin|BUTTON_3_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /*Configure GPIO pins : a0_Pin a1_Pin a2_Pin b2_Pin
