@@ -23,6 +23,9 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "scheduler.h"
+#include "traffic.h"
+#include "input_reading.h"
+#include "input_processing.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -56,21 +59,7 @@ static void MX_GPIO_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-void green(){
-	HAL_GPIO_TogglePin(LED_GREEN_GPIO_Port, LED_GREEN_Pin);
-}
-void yellow(){
-	HAL_GPIO_TogglePin(LED_YELLOW_GPIO_Port, LED_YELLOW_Pin);
-}
-void red(){
-	HAL_GPIO_TogglePin(LED_RED_GPIO_Port, LED_RED_Pin);
-}
-void blue(){
-	HAL_GPIO_TogglePin(LED_BLUE_GPIO_Port, LED_BLUE_Pin);
-}
-void one(){
-	HAL_GPIO_TogglePin(oneshot_GPIO_Port, oneshot_Pin);
-}
+
 /* USER CODE END 0 */
 
 /**
@@ -109,12 +98,14 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   SCH_Init();
-  SCH_Add_Task(green, 100, 50, 1);//give id mannually
-  SCH_Add_Task(yellow, 100, 100, 2);
-  SCH_Add_Task(red, 100, 150, 3);
-  SCH_Add_Task(blue, 100, 200, 4);
-  SCH_Add_Task(one, 250, 0, 5);
-  SCH_Delete(4);
+  // 2. Thêm các Task vào hệ thống
+  // Task 1: �?�?c nút nhấn (Debounce). Chu kỳ 10ms
+  SCH_Add_Task(button_reading, 0, 10, 0);
+  // Task 2: Xử lý logic nút nhấn (Mode, Increase). Chu kỳ 50ms
+  SCH_Add_Task(fsm_for_input_processing, 1, 50, 1);
+  // Task 3: Traffic Light & Hiển thị. Chu kỳ 100ms (đủ để mắt ngư�?i thấy LED không bị giật)
+  // Lưu ý: Nếu LED 7 thanh của bạn cần quét (multiplexing) thì nên để chu kỳ thấp hơn (10-20ms)
+  SCH_Add_Task(fsm_traffic_light, 2, 100, 2);
   while (1)
   {
 	  SCH_Dispatch_Tasks();
@@ -216,19 +207,48 @@ static void MX_GPIO_Init(void)
 
   /* GPIO Ports Clock Enable */
   __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, LED_GREEN_Pin|LED_YELLOW_Pin|LED_RED_Pin|LED_BLUE_Pin
-                          |oneshot_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOA, RED1_Pin|AMBER1_Pin|GREEN1_Pin|RED2_Pin
+                          |AMBER2_Pin|GREEN2_Pin|EN0_Pin|EN1_Pin
+                          |EN2_Pin|EN3_Pin|test_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : LED_GREEN_Pin LED_YELLOW_Pin LED_RED_Pin LED_BLUE_Pin
-                           oneshot_Pin */
-  GPIO_InitStruct.Pin = LED_GREEN_Pin|LED_YELLOW_Pin|LED_RED_Pin|LED_BLUE_Pin
-                          |oneshot_Pin;
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOB, a0_Pin|a1_Pin|a2_Pin|b2_Pin
+                          |b3_Pin|b4_Pin|b5_Pin|b6_Pin
+                          |a3_Pin|a4_Pin|a5_Pin|a6_Pin
+                          |b0_Pin|b1_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pins : RED1_Pin AMBER1_Pin GREEN1_Pin RED2_Pin
+                           AMBER2_Pin GREEN2_Pin EN0_Pin EN1_Pin
+                           EN2_Pin EN3_Pin test_Pin */
+  GPIO_InitStruct.Pin = RED1_Pin|AMBER1_Pin|GREEN1_Pin|RED2_Pin
+                          |AMBER2_Pin|GREEN2_Pin|EN0_Pin|EN1_Pin
+                          |EN2_Pin|EN3_Pin|test_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : BUTTON_1_Pin BUTTON_2_Pin BUTTON_3_Pin */
+  GPIO_InitStruct.Pin = BUTTON_1_Pin|BUTTON_2_Pin|BUTTON_3_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : a0_Pin a1_Pin a2_Pin b2_Pin
+                           b3_Pin b4_Pin b5_Pin b6_Pin
+                           a3_Pin a4_Pin a5_Pin a6_Pin
+                           b0_Pin b1_Pin */
+  GPIO_InitStruct.Pin = a0_Pin|a1_Pin|a2_Pin|b2_Pin
+                          |b3_Pin|b4_Pin|b5_Pin|b6_Pin
+                          |a3_Pin|a4_Pin|a5_Pin|a6_Pin
+                          |b0_Pin|b1_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
 }
 
